@@ -8,7 +8,8 @@ import { extractPrompts, isCorrection } from "./promptExtractor.js";
  */
 export function classifyArc(events: NormalizedEvent[]): FailureArc | null {
   const prompts = extractPrompts(events);
-  const correctionIndices = prompts.humanEventIndices.filter((i) => {
+  // The first human message is the task itself, never a correction of prior work.
+  const correctionIndices = prompts.humanEventIndices.slice(1).filter((i) => {
     const e = events[i];
     const text = e.blocks.map((b) => (b.type === "text" ? b.text : "")).join("\n");
     return isCorrection(text);
